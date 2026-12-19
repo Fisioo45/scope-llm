@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SCOPE: dispatch-aware service-level calibration of GPU provisioning for LLM serving (code and experiments)"
+authors:
+  - family-names: "Çelik"
+    given-names: "Esat Fazlullah"
+    affiliation: "Department of Computer Engineering, Manisa Celal Bayar University"
+    orcid: "https://orcid.org/0000-0002-1908-1600"
+version: 1.0.0
+date-released: 2026-12-20
+license: MIT

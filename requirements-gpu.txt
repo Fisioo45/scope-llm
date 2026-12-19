@@ -1,0 +1,7 @@
+# Only for the vLLM validation (Linux or WSL2 with an NVIDIA driver). Use a separate virtual environment:
+#   python -m venv .venv-vllm && source .venv-vllm/bin/activate && pip install -r requirements-gpu.txt
+vllm>=0.11
+aiohttp
+numpy
+pandas
+numba

@@ -1,0 +1,25 @@
+{
+  "title": "SCOPE: code and experiments for dispatch-aware service-level calibration of GPU provisioning for LLM serving with zero-shot time-series foundation models",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "<p>Code that reproduces every table and figure of the manuscript \"Dispatch-Aware Service-Level Calibration of Graphics Processor Provisioning for Large Language Model Serving with Zero-Shot Time-Series Foundation Models\" (submitted to Concurrency and Computation: Practice and Experience).</p><p>Contents: (1) a forecasting benchmark of zero-shot time-series foundation models (Chronos-2, Chronos-Bolt, TimesFM 2.5, TiRex, Moirai 2.0) against statistical, gradient-boosting and neural baselines on BurstGPT LLM request traces; (2) SCOPE (SLO-Calibrated cOnformal Provisioning), which calibrates forecasts against the SLO-required GPU replica count; (3) a request-level fluid simulator with pooled, random and power-of-two-choices dispatch; (4) scripts that replay provisioning schedules on a real GPU with vLLM. The traces themselves are public (BurstGPT, Azure LLM inference traces 2024, Azure multimodal trace, GitHub Copilot coding-agent trace) and are downloaded by the included scripts; they are not redistributed here.</p>",
+  "creators": [
+    {
+      "name": "Çelik, Esat Fazlullah",
+      "affiliation": "Department of Computer Engineering, Manisa Celal Bayar University, Manisa, Türkiye",
+      "orcid": "0000-0002-1908-1600"
+    }
+  ],
+  "keywords": [
+    "large language model serving",
+    "GPU autoscaling",
+    "time-series foundation models",
+    "conformal prediction",
+    "service-level objectives",
+    "capacity planning",
+    "workload forecasting"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng"
+}
