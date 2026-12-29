@@ -1,8 +1,7 @@
 # SCOPE: SLO-Calibrated Conformal Provisioning for LLM Serving
 
-Code for the manuscript *"Dispatch-Aware Service-Level Calibration of Graphics Processor Provisioning for Large
-Language Model Serving with Zero-Shot Time-Series Foundation Models"* (submitted to *Concurrency and Computation:
-Practice and Experience*).
+Code for the manuscript *"Dispatch-aware conformal GPU provisioning for large language model serving with zero-shot
+time-series foundation models"*.
 
 The repository reproduces every table and figure of the paper:
 
@@ -105,6 +104,13 @@ SCOPE_DISPATCH=jsq2 python3 -I run_policies2.py Z_code,Z_conv,G_all,L_mm _jsq2
 python3 -I summ_policies2.py _rlb && python3 -I summ_policies2.py _jsq2
 ```
 
+SCOPE and the reactive policy with one parameter each tuned on the calibration day (Section 6.4, about one minute per dispatcher):
+
+```bash
+python3 scope/compare_tuned.py jsq2   # -> results/tuned_jsq2.csv
+python3 scope/compare_tuned.py rlb    # -> results/tuned_rlb.csv
+```
+
 ## 4. Request-level study (`scope/`)
 
 | Script | Role |
@@ -115,6 +121,7 @@ python3 -I summ_policies2.py _rlb && python3 -I summ_policies2.py _jsq2
 | `run_sim_fc.py`, `make_ewma.py` | 0–55 min ahead forecasts of the 5-minute work series |
 | `run_policies2.py` | All policies; parameters are chosen on the calibration window only |
 | `summ_policies2.py`, `fig_sim2.py` | Cost relative to reactive + 6-h block-bootstrap 95% CIs; figure |
+| `compare_tuned.py` | SCOPE and reactive, both tuned on the calibration day, under JSQ(2) or random dispatch |
 | `run_sensitivity.sh` | SLO threshold and replica-scale sensitivity |
 | `make_paper_figs.py` | Figures 1–5 of the paper (PDF, EPS, 800-dpi TIFF) |
 
@@ -143,14 +150,27 @@ python profile_vllm.py                         # -> gpu_profile.json (prefill/de
 python profile_vllm.py --decode-only --decode-ctx 6000   # long-context decode rate (Copilot)
 cd ../scope && python3 -I export_schedule.py Z_code --theta 1 --lead 15 --start-h 6 --hours 1 && cd ../gpu
 for p in scope_chronos2 reactive ewma_ucb static_peak; do
-  python replay_vllm.py ../results/replay_Z_code_L15_s6.npz --policy $p --match-load
+  python replay_vllm.py ../results/replay_Z_code_L15_s6.npz --policy $p
 done
 python compare_sim_real.py "../results/replay_Z_code_L15_s6_*_gpu.csv"   # -> sim_vs_real.csv
 ```
 
+Schedules matched to random dispatch (they need the `_rlb` run of the dispatch study):
+
+```bash
+cd ../scope
+python3 -I export_schedule.py Z_code --theta 1 --lead 15 --start-h 6  --hours 1 --matched
+python3 -I export_schedule.py Z_code --theta 1 --lead 55 --start-h 18 --hours 1 --matched
+cd ../gpu
+for w in L15_s6 L55_s18; do for p in scope_matched reactive_matched; do
+  python replay_vllm.py ../results/replay_Z_code_${w}_matched.npz --policy $p
+done; done
+python compare_sim_real.py "../results/replay_Z_code_*_matched_*_gpu.csv" --out sim_vs_real_matched.csv
+```
+
 - Each replay takes one hour of wall-clock time.
 - Prompts are random token sequences and prefix caching is disabled, so cache hits do not inflate throughput.
-- Copilot contexts are truncated to 6,000 tokens (`--max-ctx 6000`); `--match-load` restores the offered work.
+- Copilot contexts are truncated to 6,000 tokens (`--max-ctx 6000`); `--match-load` restores the offered work. It is used for the Copilot window only.
 - `--dry-run` prints the number of requests and the load without contacting the server.
 - `mock_server.py` imitates the server for testing the scripts without a GPU.
 
@@ -164,7 +184,8 @@ python compare_sim_real.py "../results/replay_Z_code_L15_s6_*_gpu.csv"   # -> si
 | `results/azure_metrics.csv` | Accuracy and coverage on the external traces |
 | `results/metrics_with_tuned.csv`, `ablation_ctx.csv` | Tuned baselines, context ablation |
 | `results/policy_summary2*.csv`, `summary2*.txt` | Cost ratios, confidence intervals, violations (pooled, `_rlb`, `_jsq2`, sensitivity) |
-| `gpu/gpu_profile.json`, `gpu/sim_vs_real.csv` | GPU profile and simulator validation |
+| `results/tuned_jsq2.csv`, `results/tuned_rlb.csv` | Both policies tuned on the calibration day |
+| `gpu/gpu_profile.json`, `gpu/sim_vs_real.csv`, `gpu/sim_vs_real_matched.csv` | GPU profile and simulator validation |
 | `figs/paper/*` | Paper figures |
 
 ## Data sources

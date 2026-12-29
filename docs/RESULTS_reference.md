@@ -90,3 +90,74 @@ Cells: ratio [95% moving-block bootstrap CI, 6-hour blocks]. Columns: provisioni
 - 'Interval oracle' knows the 5-minute mean load exactly but not the within-interval bursts; SCOPE can beat it.
 - Azure conversation is the weak case: pooled SCOPE ≈ reactive; level-Mondrian SCOPE 0.84–1.00.
 - BurstGPT is excluded from the request-level study (sampled trace; one request occupies a normalized replica for minutes).
+
+## Both policies tuned on the calibration day (`compare_tuned.py`)
+
+`ratio` is SCOPE / reactive on the test days: cost at θ = 1 (rule `cost`) or GPU-hours (rule `slo`, at most 1% violations on the calibration day). A dash means that at least one policy cannot reach 1% on the calibration day.
+
+JSQ(2):
+
+| trace | lead_min | rule | tau | headroom | ratio | ci_lo | ci_hi | scope_viol_pct | reactive_viol_pct | scope_gpu_h | reactive_gpu_h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z_code | 0 | cost | 0.95 | 1.5 | 0.905 | 0.859 | 0.946 | 0.14 | 0.17 | 1096 | 1200 |
+| Z_code | 15 | cost | 0.97 | 1.75 | 0.791 | 0.762 | 0.835 | 0.08 | 0.09 | 1197 | 1518 |
+| Z_code | 55 | cost | 0.97 | 2.5 | 0.519 | 0.483 | 0.587 | 0.07 | 0.05 | 1316 | 2608 |
+| Z_conv | 0 | cost | 0.99 | 1.35 | 0.993 | 0.925 | 1.007 | 0.12 | 0.01 | 763 | 834 |
+| Z_conv | 15 | cost | 0.99 | 1.35 | 0.921 | 0.892 | 0.963 | 0.09 | 0.04 | 784 | 889 |
+| Z_conv | 55 | cost | 0.98 | 1.35 | 0.838 | 0.594 | 1.308 | 0.57 | 0.6 | 828 | 1032 |
+| G_all | 0 | cost | 0.3 | 3.5 | 1.026 | 0.996 | 1.071 | 1.44 | 1.9 | 1417 | 1221 |
+| G_all | 15 | cost | 0.2 | 3.5 | 0.961 | 0.929 | 1.003 | 1.67 | 1.94 | 1390 | 1382 |
+| G_all | 55 | cost | 0.2 | 3.5 | 0.869 | 0.826 | 0.961 | 1.76 | 2.05 | 1577 | 1805 |
+| L_mm | 0 | cost | 0.5 | 5.0 | 0.917 | 0.822 | 0.981 | 2.0 | 3.11 | 321 | 299 |
+| L_mm | 15 | cost | 0.6 | 5.0 | 0.797 | 0.727 | 0.859 | 1.67 | 3.83 | 402 | 409 |
+| L_mm | 55 | cost | 0.5 | 4.0 | 0.556 | 0.49 | 0.634 | 2.95 | 8.21 | 414 | 584 |
+| Z_code | 0 | slo | 0.8 | 1.35 | 0.934 | 0.915 | 0.971 | 0.77 | 0.78 | 1013 | 1085 |
+| Z_code | 15 | slo | 0.85 | 1.5 | 0.825 | 0.799 | 0.872 | 0.65 | 0.62 | 1079 | 1307 |
+| Z_code | 55 | slo | 0.85 | 2.5 | 0.456 | 0.424 | 0.512 | 0.58 | 0.05 | 1189 | 2608 |
+| Z_conv | 0 | slo | 0.93 | 1.2 | 0.968 | 0.959 | 0.978 | 0.52 | 0.44 | 720 | 744 |
+| Z_conv | 15 | slo | 0.93 | 1.35 | 0.831 | 0.824 | 0.839 | 0.8 | 0.04 | 738 | 889 |
+| Z_conv | 55 | slo | 0.9 | 1.35 | 0.765 | 0.745 | 0.787 | 2.09 | 0.6 | 790 | 1032 |
+| G_all | 0 | slo | 0.7 | 5.0 | 1.061 | 0.919 | 1.36 | 0.87 | 0.9 | 1834 | 1729 |
+| G_all | 15 | slo | 0.7 | 5.0 | 0.987 | 0.864 | 1.245 | 0.9 | 0.91 | 1928 | 1954 |
+| G_all | 55 | slo | 0.6 | 5.0 | 0.841 | 0.714 | 1.102 | 0.99 | 0.95 | 2144 | 2549 |
+| L_mm | 0 | slo | 0.7 | 8.0 | 0.923 | 0.852 | 0.975 | 0.96 | 0.97 | 422 | 458 |
+| L_mm | 15 | slo | 0.8 | 8.0 | 0.865 | 0.795 | 0.917 | 0.75 | 1.3 | 548 | 633 |
+| L_mm | 55 | slo | 0.8 | 10.0 | 0.503 | 0.443 | 0.547 | 0.83 | 1.24 | 689 | 1369 |
+
+Random dispatch:
+
+| trace | lead_min | rule | tau | headroom | ratio | ci_lo | ci_hi | scope_viol_pct | reactive_viol_pct | scope_gpu_h | reactive_gpu_h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z_code | 0 | cost | 0.98 | 2.5 | 1.059 | 1.034 | 1.111 | 0.4 | 0.53 | 2221.0 | 1978.0 |
+| Z_code | 15 | cost | 0.95 | 2.5 | 1.003 | 0.982 | 1.032 | 0.52 | 0.62 | 2233.0 | 2150.0 |
+| Z_code | 55 | cost | 0.9 | 3.0 | 0.791 | 0.763 | 0.824 | 0.66 | 0.63 | 2355.0 | 3135.0 |
+| Z_conv | 0 | cost | 0.97 | 2.0 | 1.032 | 1.016 | 1.049 | 0.3 | 0.38 | 1309.0 | 1216.0 |
+| Z_conv | 15 | cost | 0.95 | 2.0 | 1.001 | 0.985 | 1.012 | 0.34 | 0.42 | 1337.0 | 1289.0 |
+| Z_conv | 55 | cost | 0.97 | 2.0 | 0.935 | 0.904 | 0.969 | 0.31 | 0.52 | 1485.0 | 1482.0 |
+| G_all | 0 | cost | 0.05 | 6.0 | 1.148 | 1.063 | 1.329 | 4.24 | 7.07 | 3623.0 | 2068.0 |
+| G_all | 15 | cost | 0.05 | 6.0 | 1.122 | 1.043 | 1.304 | 4.29 | 7.1 | 3812.0 | 2338.0 |
+| G_all | 55 | cost | 0.05 | 6.0 | 1.054 | 0.961 | 1.268 | 4.48 | 7.23 | 4230.0 | 3052.0 |
+| L_mm | 0 | cost | 0.2 | 6.0 | 1.03 | 0.949 | 1.115 | 5.84 | 6.13 | 388.0 | 351.0 |
+| L_mm | 15 | cost | 0.2 | 6.0 | 0.909 | 0.863 | 0.958 | 6.46 | 6.78 | 422.0 | 483.0 |
+| L_mm | 55 | cost | 0.2 | 5.0 | 0.733 | 0.683 | 0.781 | 7.73 | 9.9 | 490.0 | 705.0 |
+| Z_code | 0 | slo | 0.9 | 2.5 | 1.001 | 0.948 | 1.105 | 0.65 | 0.53 | 1979.0 | 1978.0 |
+| Z_code | 15 | slo | 0.9 | 2.5 | 0.992 | 0.932 | 1.094 | 0.64 | 0.62 | 2132.0 | 2150.0 |
+| Z_code | 55 | slo | 0.85 | 3.0 | 0.725 | 0.667 | 0.83 | 0.78 | 0.63 | 2272.0 | 3135.0 |
+| Z_conv | 0 | slo | 0.6 | 1.75 | 1.006 | 0.99 | 1.03 | 0.96 | 0.88 | 1078.0 | 1071.0 |
+| Z_conv | 15 | slo | 0.7 | 1.75 | 1.009 | 0.991 | 1.036 | 0.8 | 0.99 | 1152.0 | 1142.0 |
+| Z_conv | 55 | slo | 0.8 | 2.0 | 0.882 | 0.857 | 0.92 | 0.64 | 0.52 | 1307.0 | 1482.0 |
+| G_all | 0 | slo | – | – | – | – | – | – | – | – | – |
+| G_all | 15 | slo | – | – | – | – | – | – | – | – | – |
+| G_all | 55 | slo | – | – | – | – | – | – | – | – | – |
+| L_mm | 0 | slo | – | – | – | – | – | – | – | – | – |
+| L_mm | 15 | slo | – | – | – | – | – | – | – | – | – |
+| L_mm | 55 | slo | – | – | – | – | – | – | – | – | – |
+
+## GPU replay of the dispatch-matched schedules (RTX 4060, `sim_vs_real_matched.csv`)
+
+| Window | Schedule | Requests | Violations, GPU | Violations, simulator | p95 delay, GPU (s) | p95 delay, simulator (s) | Interval correlation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 06:00, 15 min | scope_matched | 3271 | 0.0006 | 0.0000 | 0.8436 | 0.4146 | – |
+| 06:00, 15 min | reactive_matched | 4250 | 0.0016 | 0.0031 | 0.7497 | 0.6623 | 0.9890 |
+| 18:00, 55 min | scope_matched | 5220 | 0.0015 | 0.0036 | 0.8558 | 0.9444 | 0.8481 |
+| 18:00, 55 min | reactive_matched | 4287 | 0.0016 | 0.0000 | 0.7346 | 0.6216 | – |
